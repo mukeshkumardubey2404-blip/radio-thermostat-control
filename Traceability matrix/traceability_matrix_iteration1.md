@@ -1,9 +1,5 @@
 # Traceability Matrix — Iteration 1
 
-**Project:** Radio Thermostat Time Control  
-**Student:** Mukesh Dubey  
-**Course:** AIN-B-4 Software Engineering — SoSe 2026  
-**Lecturer:** Prof. Dr. Karsten Becker  
 **Iteration:** 1 — Schedule Entry & Current Status Display  
 
 ---
