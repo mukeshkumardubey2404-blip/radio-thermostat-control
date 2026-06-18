@@ -1,0 +1,39 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.13.9, pytest-8.4.2, pluggy-1.5.0 -- /opt/anaconda3/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/mukeshkumardubey/Downloads/Software_Engineering/thermostat_app/src/repo-mukesh-dubey-2cd1-se/Text cases
+plugins: anyio-4.10.0
+collecting ... collected 30 items
+
+test_iteration1.py::TestScheduleEntry::test_add_valid_slot PASSED        [  3%]
+test_iteration1.py::TestScheduleEntry::test_data_survives_restart PASSED [  6%]
+test_iteration1.py::TestScheduleEntry::test_invalid_time_format_rejected PASSED [ 10%]
+test_iteration1.py::TestScheduleEntry::test_non_numeric_temperature_rejected PASSED [ 13%]
+test_iteration1.py::TestScheduleEntry::test_slot_saved_to_file PASSED    [ 16%]
+test_iteration1.py::TestScheduleEntry::test_start_after_end_rejected PASSED [ 20%]
+test_iteration1.py::TestScheduleEntry::test_temperature_out_of_range_rejected PASSED [ 23%]
+test_iteration1.py::TestStatusDisplay::test_active_slot_notified PASSED  [ 26%]
+test_iteration1.py::TestStatusDisplay::test_heating_state_off_notified PASSED [ 30%]
+test_iteration1.py::TestStatusDisplay::test_heating_state_on_notified PASSED [ 33%]
+test_iteration1.py::TestStatusDisplay::test_no_active_slot_when_idle PASSED [ 36%]
+test_iteration1.py::TestStatusDisplay::test_observer_called_synchronously PASSED [ 40%]
+test_iteration1.py::TestStatusDisplay::test_temperature_notified_on_heating PASSED [ 43%]
+test_iteration1.py::TestThermostatSimulator::test_initial_state_is_not_heating PASSED [ 46%]
+test_iteration1.py::TestThermostatSimulator::test_set_temperature_activates_heating PASSED [ 50%]
+test_iteration1.py::TestThermostatSimulator::test_temperature_clamped_to_max PASSED [ 53%]
+test_iteration1.py::TestThermostatSimulator::test_temperature_clamped_to_min PASSED [ 56%]
+test_iteration1.py::TestThermostatSimulator::test_turn_off_stops_heating PASSED [ 60%]
+test_iteration1.py::TestScheduleSlot::test_enable_reactivates_slot PASSED [ 63%]
+test_iteration1.py::TestScheduleSlot::test_is_active_at_start PASSED     [ 66%]
+test_iteration1.py::TestScheduleSlot::test_is_active_within_window PASSED [ 70%]
+test_iteration1.py::TestScheduleSlot::test_not_active_at_end PASSED      [ 73%]
+test_iteration1.py::TestScheduleSlot::test_not_active_before_window PASSED [ 76%]
+test_iteration1.py::TestScheduleSlot::test_not_active_when_disabled PASSED [ 80%]
+test_iteration1.py::TestScheduleSlot::test_serialisation_roundtrip PASSED [ 83%]
+test_iteration1.py::TestAutomaticHeating::test_disabled_slot_does_not_trigger_heating PASSED [ 86%]
+test_iteration1.py::TestAutomaticHeating::test_heating_starts_when_slot_is_active PASSED [ 90%]
+test_iteration1.py::TestAutomaticHeating::test_heating_starts_within_2_seconds PASSED [ 93%]
+test_iteration1.py::TestAutomaticHeating::test_heating_stops_when_slot_ends PASSED [ 96%]
+test_iteration1.py::TestAutomaticHeating::test_remains_idle_when_no_active_slot PASSED [100%]
+
+============================== 30 passed in 0.02s ==============================

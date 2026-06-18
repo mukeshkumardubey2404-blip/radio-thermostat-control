@@ -37,7 +37,8 @@ from schedule_manager import ScheduleManager
 from thermostat_simulator import ThermostatSimulator
 from heating_controller import HeatingController, HeatingState
 from interfaces import IObserver
-
+from datetime import datetime, timedelta
+from timer_service import TimerService
 
 # ─────────────────────────────────────────────
 #  Helper: mock observer to capture notifications
@@ -311,6 +312,76 @@ class TestScheduleSlot(unittest.TestCase):
         self.assertEqual(restored.end_time, self._slot.end_time)
         self.assertAlmostEqual(restored.temperature, self._slot.temperature)
         self.assertEqual(restored.enabled, self._slot.enabled)
+
+# ─────────────────────────────────────────────
+#  Iteration 2 Test Cases
+# ─────────────────────────────────────────────
+
+
+# ─────────────────────────────────────────────
+#  TC-AH: Automatic Heating Tests
+# ─────────────────────────────────────────────
+
+class TestAutomaticHeating(unittest.TestCase):
+
+    def setUp(self):
+        self._thermostat = ThermostatSimulator()
+        self._controller = HeatingController(self._thermostat)
+        ScheduleManager.reset_instance()
+        self._manager = ScheduleManager.get_instance()
+        self._manager._persistence = PersistenceLayer(tempfile.mktemp())
+        self._manager._slots = []
+        self._timer = TimerService(self._controller, self._manager)
+
+    def test_heating_starts_when_slot_is_active(self):
+        now = datetime.now()
+        start = (now - timedelta(hours=1)).time()
+        end = (now + timedelta(hours=1)).time()
+        slot = ScheduleSlot(1, start, end, 21.0)
+        self._manager._slots = [slot]
+        self._timer.tick()
+        self.assertTrue(self._controller.is_heating())
+
+    def test_heating_stops_when_slot_ends(self):
+        now = datetime.now()
+        start = (now - timedelta(hours=2)).time()
+        end = (now - timedelta(hours=1)).time()
+        slot = ScheduleSlot(1, start, end, 21.0)
+        self._manager._slots = [slot]
+        self._controller.start_heating(slot)
+        self._timer.tick()
+        self.assertFalse(self._controller.is_heating())
+
+    def test_remains_idle_when_no_active_slot(self):
+        now = datetime.now()
+        start = (now + timedelta(hours=1)).time()
+        end = (now + timedelta(hours=2)).time()
+        slot = ScheduleSlot(1, start, end, 21.0)
+        self._manager._slots = [slot]
+        self._timer.tick()
+        self.assertFalse(self._controller.is_heating())
+
+    def test_heating_starts_within_2_seconds(self):
+        now = datetime.now()
+        start = (now - timedelta(hours=1)).time()
+        end = (now + timedelta(hours=1)).time()
+        slot = ScheduleSlot(1, start, end, 21.0)
+        self._manager._slots = [slot]
+        import time
+        t_start = time.monotonic()
+        self._timer.tick()
+        elapsed = time.monotonic() - t_start
+        self.assertTrue(self._controller.is_heating())
+        self.assertLess(elapsed, 2.0)
+
+    def test_disabled_slot_does_not_trigger_heating(self):
+        now = datetime.now()
+        start = (now - timedelta(hours=1)).time()
+        end = (now + timedelta(hours=1)).time()
+        slot = ScheduleSlot(1, start, end, 21.0, enabled=False)
+        self._manager._slots = [slot]
+        self._timer.tick()
+        self.assertFalse(self._controller.is_heating())
 
 
 if __name__ == "__main__":

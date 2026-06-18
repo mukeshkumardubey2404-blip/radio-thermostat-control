@@ -53,18 +53,18 @@ class TimerService:
     def tick(self) -> None:
         """
         Called every POLL_INTERVAL_SECONDS.
-
-        Iteration 1: stub — does nothing yet.
-        Iteration 2: call self._controller.check_and_trigger(current_time)
-                     after wiring ScheduleManager into HeatingController.
-
-        Traceability: AH-F-01, AH-NF-01
+        Checks current time against active schedule slots.
+        Starts or stops heating automatically.
+   
+        Traceability: AH-F-01, AH-F-02, AH-F-03, AH-NF-01
         """
-        # TODO (Iteration 2): implement automatic trigger
-        # current_time = datetime.now().time()
-        # active_slot = self._manager.get_active_slot(current_time)
-        # ... trigger or stop heating based on active_slot vs state
-        pass
+        current_time = datetime.now().time()
+        active_slot = self._manager.get_active_slot(current_time)
+        print(f"tick: {current_time}, {active_slot}")
+        if active_slot and not self._controller.is_heating():
+            self._controller.start_heating(active_slot)
+        elif not active_slot and self._controller.is_heating():
+            self._controller.stop_heating()
 
     def _run_loop(self) -> None:
         """Internal loop running on the background thread."""
