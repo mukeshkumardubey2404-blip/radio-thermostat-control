@@ -24,3 +24,13 @@ All 30 previous tests still passing — no regressions.
 
 ## Full test output
 See test_results_iteration3.txt in the Text cases folder.
+
+## Regression Testing Summary
+
+Regression testing was performed at the end of every iteration by re-running the full test suite (cumulative across all iterations) before setting the baseline tag. This confirms no previously working functionality was broken by new code.
+
+| Iteration | Total Tests Run | New | Regression (carried forward) | All Passing? |
+|---|---|---|---|---|
+| 1 | 25 | 25 | 0 | Yes |
+| 2 | 30 | 5 | 25 | Yes |
+| 3 | 39 | 9 | 30 | Yes |
