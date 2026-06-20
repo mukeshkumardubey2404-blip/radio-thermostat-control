@@ -21,3 +21,12 @@ All 25 Iteration 1 tests still passing — no regressions.
 
 ## Full test output
 See test_results_iteration2.txt in the Text cases folder.
+
+## Regression Testing Summary
+
+Regression testing was performed by re-running all Iteration 1 tests alongside the new Iteration 2 tests before setting the baseline tag.
+
+| Iteration | Total Tests Run | New | Regression (carried forward) | All Passing? |
+|---|---|---|---|---|
+| 1 | 25 | 25 | 0 | Yes |
+| 2 | 30 | 5 | 25 | Yes |
