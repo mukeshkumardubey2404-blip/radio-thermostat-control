@@ -188,4 +188,12 @@ This logic ensures: while in MANUAL state, the schedule does not interrupt manua
 
 ---
 
+## Final Class Diagram (All Iterations)
+
+![Final Class Diagram](final_class_diagram_all_iterations.png)
+
+## Final State Diagram (All Iterations)
+
+![Final State Diagram](final_state_diagram_with_manual.png)
+
 *This is the final architecture and design document for the Radio Thermostat Time Control project.*
