@@ -13,7 +13,7 @@ Traceability: AH-F-01, AH-F-02, AH-NF-01
 import threading
 from datetime import datetime
 
-from heating_controller import HeatingController
+from heating_controller import HeatingController, HeatingState
 from schedule_manager import ScheduleManager
 
 # Poll interval in seconds — constant avoids Magic Values anti-pattern
@@ -60,8 +60,11 @@ class TimerService:
         """
         current_time = datetime.now().time()
         active_slot = self._manager.get_active_slot(current_time)
-        print(f"tick: {current_time}, {active_slot}")
-        if active_slot and not self._controller.is_heating():
+
+        if self._controller.get_state() == HeatingState.MANUAL:
+            if active_slot:
+                self._controller.start_heating(active_slot)
+        elif active_slot and not self._controller.is_heating():
             self._controller.start_heating(active_slot)
         elif not active_slot and self._controller.is_heating():
             self._controller.stop_heating()

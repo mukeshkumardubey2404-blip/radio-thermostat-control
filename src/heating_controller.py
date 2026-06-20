@@ -29,8 +29,7 @@ class HeatingState(Enum):
     """Discrete states of the HeatingController state machine."""
     IDLE = "IDLE"
     HEATING = "HEATING"
-    # MANUAL state added in Iteration 3
-    # MANUAL = "MANUAL"
+    MANUAL = "MANUAL"
 
 
 class HeatingController(IObservable):
@@ -98,6 +97,30 @@ class HeatingController(IObservable):
         Traceability: AH-F-02
         """
         self._active_slot = None
+        self._state = HeatingState.IDLE
+        self._thermostat.turn_off()
+        self.notify_observers()
+
+    def manual_trigger(self, temperature: float) -> None:
+        """
+        Transition to MANUAL state.
+        User manually starts heating at given temperature.
+        Schedule resumes at next scheduled slot.
+
+        Traceability: MT-F-01
+        """
+        self._state = HeatingState.MANUAL
+        self._active_slot = None
+        self._thermostat.set_temperature(temperature)
+        self.notify_observers()
+
+    def cancel_manual(self) -> None:
+        """
+        Cancel manual mode and return to IDLE.
+        TimerService will pick up next scheduled slot automatically.
+
+        Traceability: MT-F-02
+        """
         self._state = HeatingState.IDLE
         self._thermostat.turn_off()
         self.notify_observers()

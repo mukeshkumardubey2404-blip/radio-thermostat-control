@@ -384,5 +384,104 @@ class TestAutomaticHeating(unittest.TestCase):
         self.assertFalse(self._controller.is_heating())
 
 
+# =============================================================================
+#  ITERATION 3 TEST CASES
+# =============================================================================
+
+# ─────────────────────────────────────────────
+#  TC-MT: Manual Trigger Tests
+# ─────────────────────────────────────────────
+
+class TestManualTrigger(unittest.TestCase):
+
+    def setUp(self):
+        self._thermostat = ThermostatSimulator()
+        self._controller = HeatingController(self._thermostat)
+
+    def test_manual_trigger_starts_heating(self):
+        """TC-MT-01: Manual trigger sets state to MANUAL and starts heating."""
+        self._controller.manual_trigger(22.0)
+        self.assertEqual(self._controller.get_state(), HeatingState.MANUAL)
+        self.assertTrue(self._thermostat.is_heating())
+
+    def test_manual_trigger_sets_correct_temperature(self):
+        """TC-MT-01: Manual trigger commands the correct temperature."""
+        self._controller.manual_trigger(23.5)
+        self.assertAlmostEqual(self._thermostat.get_target_temperature(), 23.5)
+
+    def test_cancel_manual_returns_to_idle(self):
+        """TC-MT-02: Cancel manual returns state to IDLE and stops heating."""
+        self._controller.manual_trigger(22.0)
+        self._controller.cancel_manual()
+        self.assertEqual(self._controller.get_state(), HeatingState.IDLE)
+        self.assertFalse(self._thermostat.is_heating())
+
+    def test_manual_trigger_notifies_observer(self):
+        """TC-MT-03: Observer notified with MANUAL state on manual trigger."""
+        observer = MockObserver()
+        self._controller.register_observer(observer)
+        self._controller.manual_trigger(22.0)
+        self.assertTrue(observer.called)
+        self.assertTrue(observer.last_is_heating)
+
+    def test_manual_trigger_clears_active_slot(self):
+        """TC-MT-01: Manual trigger clears any previously active slot."""
+        slot = ScheduleSlot(1, dtime(8, 0), dtime(9, 0), 21.0)
+        self._controller.start_heating(slot)
+        self._controller.manual_trigger(22.0)
+        self.assertIsNone(self._controller.get_active_slot())
+
+
+# ─────────────────────────────────────────────
+#  TC-DE: Schedule Disable/Enable Tests
+# ─────────────────────────────────────────────
+
+class TestScheduleDisableEnable(unittest.TestCase):
+
+    def setUp(self):
+        ScheduleManager.reset_instance()
+        self._manager = ScheduleManager.get_instance()
+        self._manager._persistence = PersistenceLayer(tempfile.mktemp())
+        self._manager._slots = []
+        self._manager.add_slot("08:00", "09:00", "21.0")
+
+    def tearDown(self):
+        ScheduleManager.reset_instance()
+
+    def test_disable_slot_sets_enabled_false(self):
+        """TC-DE-01: Disabling a slot sets its enabled flag to False."""
+        slot_id = self._manager.get_all_slots()[0].slot_id
+        result = self._manager.disable_slot(slot_id)
+        self.assertTrue(result)
+        self.assertFalse(self._manager.get_all_slots()[0].enabled)
+
+    def test_enable_slot_sets_enabled_true(self):
+        """TC-DE-02: Enabling a previously disabled slot sets enabled to True."""
+        slot_id = self._manager.get_all_slots()[0].slot_id
+        self._manager.disable_slot(slot_id)
+        result = self._manager.enable_slot(slot_id)
+        self.assertTrue(result)
+        self.assertTrue(self._manager.get_all_slots()[0].enabled)
+
+    def test_disabled_slot_not_returned_as_active(self):
+        """TC-DE-03: A disabled slot is never returned by get_active_slot()."""
+        slot_id = self._manager.get_all_slots()[0].slot_id
+        self._manager.disable_slot(slot_id)
+        active = self._manager.get_active_slot(dtime(8, 30))
+        self.assertIsNone(active)
+
+    def test_disable_persists_to_file(self):
+        """TC-DE-04: Disabling a slot saves the change to disk."""
+        slot_id = self._manager.get_all_slots()[0].slot_id
+        self._manager.disable_slot(slot_id)
+
+        ScheduleManager.reset_instance()
+        reloaded = ScheduleManager.get_instance()
+        reloaded._persistence = self._manager._persistence
+        reloaded.load()
+
+        self.assertFalse(reloaded.get_all_slots()[0].enabled)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

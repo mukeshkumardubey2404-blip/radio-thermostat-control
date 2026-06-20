@@ -58,9 +58,9 @@ class StatusDisplay(IObserver):
         self._controller.register_observer(self)
 
         self._root.title("Radio Thermostat Time Control")
-        self._root.geometry("620x700")
+        self._root.geometry("700x750")
         self._root.configure(bg=self.COLOUR_BG)
-        self._root.resizable(False, False)
+        self._root.resizable(True, True)
 
         self._build_ui()
         self._refresh_slot_list()
@@ -207,6 +207,36 @@ class StatusDisplay(IObserver):
         )
         btn.pack(pady=(10, 0))
 
+        # Manual trigger section
+        manual_frame = tk.LabelFrame(
+            self._root, text=" Manual Control ",
+            bg=self.COLOUR_PANEL, fg=self.COLOUR_HEADER,
+            font=("Arial", 10, "bold"), padx=10, pady=10,
+        )
+        manual_frame.pack(fill=tk.X, padx=15, pady=5)
+
+        tk.Label(manual_frame, text="Temp (°C):",
+                 bg=self.COLOUR_PANEL, font=("Arial", 10)).pack(side=tk.LEFT, padx=(0, 5))
+
+        self._entry_manual_temp = tk.Entry(manual_frame, width=6, font=("Arial", 11))
+        self._entry_manual_temp.pack(side=tk.LEFT, padx=(0, 10))
+
+        tk.Button(
+            manual_frame, text="Manual Trigger",
+            command=self._on_manual_trigger_clicked,
+            bg="#E67E22", fg="white",
+            font=("Arial", 10, "bold"),
+            relief=tk.FLAT, padx=8, pady=4, cursor="hand2",
+        ).pack(side=tk.LEFT, padx=(0, 8))
+
+        tk.Button(
+            manual_frame, text="Cancel Manual",
+            command=self._on_cancel_manual_clicked,
+            bg="#C0392B", fg="white",
+            font=("Arial", 10, "bold"),
+            relief=tk.FLAT, padx=8, pady=4, cursor="hand2",
+        ).pack(side=tk.LEFT)
+
     def _build_slot_list(self) -> None:
         frame = tk.LabelFrame(
             self._root, text=" Saved Schedule Slots ",
@@ -288,6 +318,29 @@ class StatusDisplay(IObserver):
 
         self._refresh_slot_list()
         messagebox.showinfo("Saved", "Schedule slot saved successfully.")
+
+    def _on_manual_trigger_clicked(self) -> None:
+        """
+        Handle Manual Trigger button click.
+        Traceability: MT-F-01
+        """
+        temp_str = self._entry_manual_temp.get()
+        try:
+            temp = float(temp_str)
+        except ValueError:
+            messagebox.showerror("Invalid Input", "Enter a valid temperature.")
+            return
+
+        self._controller.manual_trigger(temp)
+        messagebox.showinfo("Manual Mode", f"Manual heating started at {temp}°C")
+
+    def _on_cancel_manual_clicked(self) -> None:
+        """
+        Handle Cancel Manual button click.
+        Traceability: MT-F-02
+        """
+        self._controller.cancel_manual()
+        messagebox.showinfo("Manual Mode Cancelled", "Schedule will resume automatically.")
 
     def _on_delete_clicked(self) -> None:
         """Handle Delete Selected button click."""

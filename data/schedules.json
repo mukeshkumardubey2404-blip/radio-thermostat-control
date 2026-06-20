@@ -4,26 +4,19 @@
     "start_time": "07:44",
     "end_time": "07:46",
     "temperature": 20.0,
-    "enabled": true
+    "enabled": false
   },
   {
     "slot_id": 2,
     "start_time": "07:48",
     "end_time": "07:50",
     "temperature": 21.0,
-    "enabled": true
+    "enabled": false
   },
   {
     "slot_id": 3,
     "start_time": "19:50",
     "end_time": "19:51",
-    "temperature": 21.0,
-    "enabled": true
-  },
-  {
-    "slot_id": 4,
-    "start_time": "20:28",
-    "end_time": "20:30",
     "temperature": 21.0,
     "enabled": true
   }
